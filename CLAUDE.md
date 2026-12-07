@@ -195,7 +195,7 @@ pe Edi. Regulile de teorie stau în `docs/spec-*.md`, nu în povestea care le-a 
   telefon, în stânga pe desktop, plus Settings din rotiță. Play ține pasul următor, challenge-ul,
   Review-ul (doar când are ceva) și drumul; prima vizită are trei pași până la primul acord;
   nivelul n-are navigare; Rezultatul spune ce urmează. Regulile: [docs/spec-ui.md](docs/spec-ui.md).
-  Prototipul: https://claude.ai/artifact/CT8iZX6ukr31WvyqF2L1FN. **Neîncercată pe Genos.**
+  Prototipul: https://claude.ai/artifact/CT8iZX6ukr31WvyqF2L1FN. Confirmată de Edi pe Genos pe 2026-12-07.
 - **Jocul vorbește română** (2026-10-27): ecranele, mesajele analizorului, numele unităților și
   nivelelor, paginile de teorie, plus un **Glosar** (pagină în Teorie și termeni subliniați în joc).
   Engleza rămâne implicită; comutatorul `EN | RO` e în antet. Regulile:
@@ -309,6 +309,12 @@ cache `sidekeys-180fa39b877e`) e cel construit local.
 - **Confirmat de Edi pe Genos, pe 2026-10-30**: Gm7 pe Gm iese Clean cu „You played Gm7” sub stea,
   iar C7 pe C iese greșit („totul ok cu Gm7”, „totul ok cu C”). Triada citită ca jazz e deci văzută
   pe clapă.
+- **Confirmat de Edi pe Genos, pe 2026-12-07** („toate sunt bune”): interfața cu trei uși, nivelul
+  fără Play și Clear cu clapa conectată, „Sound in the app” în Settings (oprit, rămâne oprit), turul
+  din 2026-11-02 (cartea verdictului și zborul acordului, stelele care se umplu cu sunet, × și ! pe
+  clape, răsturnările în română, rândul de sub clapă) și clapa scoasă din priză, care nu mai apare
+  conectată. Tot atunci: „Sound in the app” pe un controller fără sunete „merge”, încercat de Edi
+  mai demult.
 - **Neauzit de nimeni altcineva decât Edi**: Claude a verificat sunetul (metronom, exemplele din
   Theory) numai prin absența erorilor, nu cu urechea.
 
@@ -335,14 +341,6 @@ cache `sidekeys-180fa39b877e`) e cel construit local.
 - **Să încerce formularul cu adresa lui**, după publicare: Claude nu a trimis nicio adresă de probă.
 - **Să încerce pe Genos ce s-a făcut pe 2026-10-28**: lista e în
   `docs/session-log/2026-10-29-1008.md`, la „Rămas deschis”.
-- **Să oprească o dată „Sound in the app” pe Genos** (pornește implicit pe orice clapă nouă) și,
-  dacă are la îndemână, să încerce un controller fără sunete: comutatorul e probat doar cu un
-  controller simulat.
-- **Să încerce interfața nouă pe Genos**: cu clapa conectată, nivelul nu mai are Play și Clear;
-  „Sound in the app” s-a mutat în Settings (rotița).
-- **Să încerce turul pe Genos** (publicat pe 2026-11-02): cartea verdictului și zborul
-  acordului în ea (mișcarea n-a văzut-o nimeni rulând), stelele care se umplu cu sunet, × și !
-  pe clape, răsturnările în română, rândul de sub clapă fără numele clapei.
 - **Să aleagă animația și sunetul** pentru acord corect și greșit (3 + 3 variante), în sesiunea
   separată pornită pe 2026-10-29; pagina e în `Claude outputs/verdict-fx/index.html`.
 - **Să înregistreze sesiunile de calibrare a raportului de comping** (vezi „Următorul pas”).
@@ -407,8 +405,8 @@ stare tehnică sub clapă) și #37 (stare directă, răsturnarea 1–3 în româ
 
 **Analiza ECC din 2026-11-04** (jurnalul): trei reparații împinse și publicate: service worker-ul
 care punea un 404 în cache, Skip care ștergea greșeala din Review, pianul care nu se mai încerca
-după un eșec. `quiet-report.mjs` s-a dovedit în regulă (sonda e în jurnal). Rămâne o clapă
-scoasă din priză care rămâne „conectată”, de văzut pe Genos (posibil BUG-04).
+după un eșec. `quiet-report.mjs` s-a dovedit în regulă (sonda e în jurnal). Clapa scoasă din
+priză a fost încercată de Edi pe Genos pe 2026-12-07 și nu mai apare conectată.
 
 **Întreabă-l pe Edi ce a găsit pe Genos cu lista din `docs/session-log/2026-10-29-1207.md`
 („Rămas deschis”) și dacă a postat reel-ul: fiecare problemă găsită intră întâi ca test, iar data
