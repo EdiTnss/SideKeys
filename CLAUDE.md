@@ -313,7 +313,8 @@ cache `sidekeys-180fa39b877e`) e cel construit local.
   fără Play și Clear cu clapa conectată, „Sound in the app” în Settings (oprit, rămâne oprit), turul
   din 2026-11-02 (cartea verdictului și zborul acordului, stelele care se umplu cu sunet, × și ! pe
   clape, răsturnările în română, rândul de sub clapă) și clapa scoasă din priză, care nu mai apare
-  conectată.
+  conectată. Tot atunci: „Sound in the app” pe un controller fără sunete „merge”, încercat de Edi
+  mai demult.
 - **Neauzit de nimeni altcineva decât Edi**: Claude a verificat sunetul (metronom, exemplele din
   Theory) numai prin absența erorilor, nu cu urechea.
 
@@ -340,8 +341,6 @@ cache `sidekeys-180fa39b877e`) e cel construit local.
 - **Să încerce formularul cu adresa lui**, după publicare: Claude nu a trimis nicio adresă de probă.
 - **Să încerce pe Genos ce s-a făcut pe 2026-10-28**: lista e în
   `docs/session-log/2026-10-29-1008.md`, la „Rămas deschis”.
-- **Dacă are la îndemână, să încerce un controller fără sunete**: „Sound in the app” e probat
-  doar cu un controller simulat.
 - **Să aleagă animația și sunetul** pentru acord corect și greșit (3 + 3 variante), în sesiunea
   separată pornită pe 2026-10-29; pagina e în `Claude outputs/verdict-fx/index.html`.
 - **Să înregistreze sesiunile de calibrare a raportului de comping** (vezi „Următorul pas”).

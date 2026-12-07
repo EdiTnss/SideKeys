@@ -982,4 +982,4 @@ Jurnalul sesiunilor, mutat neschimbat din `CLAUDE.md` pe 2026-09-19. Intrările 
   răsturnările în română și rândul de sub clapă, plus clapa scoasă din priză în timpul unui nivel.
   Edi: „toate sunt bune”. Nicio problemă găsită, deci niciun test nou. Doar documentație:
   `CLAUDE.md` mută punctele din „Ce așteaptă pe Edi” la „Verificat pe hardware”. Rămâne de
-  încercat doar un controller fără sunete.
+  încercat doar un controller fără sunete; Edi: „merge, am testat în trecut”, deci punctul s-a închis.
