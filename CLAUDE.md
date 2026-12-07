@@ -195,7 +195,7 @@ pe Edi. Regulile de teorie stau în `docs/spec-*.md`, nu în povestea care le-a 
   telefon, în stânga pe desktop, plus Settings din rotiță. Play ține pasul următor, challenge-ul,
   Review-ul (doar când are ceva) și drumul; prima vizită are trei pași până la primul acord;
   nivelul n-are navigare; Rezultatul spune ce urmează. Regulile: [docs/spec-ui.md](docs/spec-ui.md).
-  Prototipul: https://claude.ai/artifact/CT8iZX6ukr31WvyqF2L1FN. **Neîncercată pe Genos.**
+  Prototipul: https://claude.ai/artifact/CT8iZX6ukr31WvyqF2L1FN. Confirmată de Edi pe Genos pe 2026-12-07.
 - **Jocul vorbește română** (2026-10-27): ecranele, mesajele analizorului, numele unităților și
   nivelelor, paginile de teorie, plus un **Glosar** (pagină în Teorie și termeni subliniați în joc).
   Engleza rămâne implicită; comutatorul `EN | RO` e în antet. Regulile:
