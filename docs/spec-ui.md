@@ -42,6 +42,20 @@ nu înțelegi de unde s-o iei”).
    la care duce rotița din navigare. Prima vizită are comutatorul de limbă pe ecran, pentru că
    Setările nu se văd încă.
 
+## Pagina de prezentare (landing)
+
+Propusă pe 2026-12-07, la cererea lui Edi; **în probă, nepublicată**. Stă înaintea celor trei pași
+ai primei vizite și spune ce face SideKeys și pentru cine: titlul, un acord judecat care se
+schimbă singur (ii–V–I rootless, apoi Cmaj7 cu F ca notă de evitat), șase argumente, cui îi e
+destinat, trei pași, ce nu cere (cont, internet) și un singur buton, **Start / Începe**.
+
+- **Se vede doar la prima vizită**, cu aceeași condiție ca pașii de mai jos (`welcomed` sau
+  progres). Cine revine intră direct în aplicație. Nu se ține minte separat: cine pleacă înainte
+  de primul acord o vede din nou.
+- `?intro` în adresă o arată oricui, ca să poată fi privită și după prima vizită.
+- Exemplul nu e un desen: fiecare voicing trece prin analizor, deci culorile și cuvintele sunt
+  cele pe care le-ar da jocul. Cheile de text sunt `landing.*`, în ambele limbi.
+
 ## Prima vizită
 
 Un browser care n-a jucat nimic și n-a trecut încă prin ea vede trei pași, câte o atingere fiecare:

@@ -5,6 +5,7 @@
   import Settings from './screens/Settings.svelte';
   import Theory from './screens/Theory.svelte';
   import Training from './screens/Training.svelte';
+  import Landing from './screens/Landing.svelte';
   import Welcome from './screens/Welcome.svelte';
   import Nav, { type Tab } from './lib/Nav.svelte';
   import type { Attempt, Finished, LevelPlan, Unit } from './game/level.svelte';
@@ -51,6 +52,12 @@
   }
   // svelte-ignore state_referenced_locally
   let welcomed = $state(readWelcomed() || Object.keys(progress.days ?? {}).length > 0);
+  // The landing page comes before those three steps, on the same first visit only: whoever comes
+  // back goes straight in. It is not remembered on its own, so a visitor who leaves before the
+  // first chord sees it again. `?intro` shows it to anyone, to look at it after the first visit.
+  const askedForIntro = new URLSearchParams(location.search).has('intro');
+  // svelte-ignore state_referenced_locally
+  let introduced = $state(welcomed && !askedForIntro);
 
   // A derived with nothing to depend on was read once: an app left open overnight kept
   // yesterday's challenge, streak and review, and filed today's minutes under yesterday (review
@@ -219,7 +226,7 @@
 
   // A new screen starts at its top: a result read at the bottom must not open the path halfway down.
   $effect(() => {
-    tab; choosing; lesson; playing;
+    tab; choosing; lesson; playing; introduced;
     window.scrollTo(0, 0);
   });
 
@@ -229,7 +236,9 @@
   }
 </script>
 
-{#if !welcomed && !playing}
+{#if !introduced && !playing}
+  <Landing onstart={() => (introduced = true)} />
+{:else if !welcomed && !playing}
   <Welcome instrument={instrument} onstart={welcome} />
 {:else if playing}
   <!-- A level has no navigation: the way out, the chord, the keys (docs/spec-ui.md). -->
