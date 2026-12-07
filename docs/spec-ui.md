@@ -52,7 +52,8 @@ destinat, trei pași, ce nu cere (cont, internet) și un singur buton, **Start /
 - **Se vede doar la prima vizită**, cu aceeași condiție ca pașii de mai jos (`welcomed` sau
   progres). Cine revine intră direct în aplicație. Nu se ține minte separat: cine pleacă înainte
   de primul acord o vede din nou.
-- `?intro` în adresă o arată oricui, ca să poată fi privită și după prima vizită.
+- **Se poate redeschide oricând din Settings**, din „Despre SideKeys” (Edi, 2026-12-07). „Începe” duce
+  de acolo în Play. `?intro` în adresă face același lucru, fără să treci prin Settings.
 - Exemplul nu e un desen: fiecare voicing trece prin analizor, deci culorile și cuvintele sunt
   cele pe care le-ar da jocul. Cheile de text sunt `landing.*`, în ambele limbi.
 

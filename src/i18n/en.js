@@ -121,6 +121,8 @@ export default {
   'praise.yes': 'Yes!',
   'praise.tasty': 'Tasty',
   'praise.beautiful': 'Beautiful',
+  'settings.intro': 'About SideKeys',
+  'settings.introLine': 'What SideKeys does and who it is for: the page a first visit opens on.',
   'settings.lab': 'The Lab',
   'settings.labLine': 'Your own chart, the arrangement on your keyboard, the comping report. For advanced players, in English.',
 

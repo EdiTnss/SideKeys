@@ -8,11 +8,13 @@
 
   // What used to crowd the header: the keyboard's sound, the language, the newsletter and the
   // way to the Lab (docs/spec-ui.md). Reached from the gear in the navigation.
-  let { instrument, streak, minutes, goal }: {
+  let { instrument, streak, minutes, goal, onintro }: {
     instrument: Instrument;
     streak: number;
     minutes: number;
     goal: number;
+    /** Opens the landing page again, the one a first visit sees. */
+    onintro: () => void;
   } = $props();
 
   const pct = $derived(Math.min(100, Math.round((100 * minutes) / goal)));
@@ -69,6 +71,14 @@
     </div>
     <p class="muted small pad">{t('settings.verdictSoundHint')}</p>
   </section>
+
+  <button type="button" class="card lab intro" onclick={onintro}>
+    <span>
+      <span class="label">{t('settings.intro')}</span>
+      <span class="muted small">{t('settings.introLine')}</span>
+    </span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+  </button>
 
   <a class="card lab" href="./lab/">
     <span>
@@ -132,6 +142,8 @@
   .lab > span { flex: 1; display: flex; flex-direction: column; gap: 3px; }
   .lab .label { font-weight: 600; }
   .lab:hover { border-color: var(--ink-muted); }
+  .intro { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+  .intro:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .lab svg { color: var(--ink-muted); }
   .news { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
   .news input[type='email'] {

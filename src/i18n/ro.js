@@ -119,6 +119,8 @@ export default {
   'praise.yes': 'Da!',
   'praise.tasty': 'Gustos',
   'praise.beautiful': 'Minunat',
+  'settings.intro': 'Despre SideKeys',
+  'settings.introLine': 'Ce face SideKeys și pentru cine: pagina cu care se deschide prima vizită.',
   'settings.lab': 'Laboratorul',
   'settings.labLine': 'Grila ta, aranjamentul pe clapă, raportul de comping. Pentru avansați, în engleză.',
 

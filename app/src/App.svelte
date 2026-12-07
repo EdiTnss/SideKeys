@@ -237,7 +237,7 @@
 </script>
 
 {#if !introduced && !playing}
-  <Landing onstart={() => (introduced = true)} />
+  <Landing onstart={() => { introduced = true; tab = 'play'; }} />
 {:else if !welcomed && !playing}
   <Welcome instrument={instrument} onstart={welcome} />
 {:else if playing}
@@ -265,7 +265,7 @@
       <Theory unit={lesson} instrument={instrument} onopen={unit => { lesson = unit; fromList = true; }} onplay={id => playLevel(id)}
               onback={() => { if (lesson !== null && fromList) lesson = null; else if (beforeTheory === 'learn') lesson = null; else { lesson = null; tab = beforeTheory; } }} />
     {:else if tab === 'settings'}
-      <Settings instrument={instrument} streak={days} minutes={minutes} goal={GOAL_MINUTES} />
+      <Settings instrument={instrument} streak={days} minutes={minutes} goal={GOAL_MINUTES} onintro={() => (introduced = false)} />
     {:else}
       <Home
         stars={progress.stars}
