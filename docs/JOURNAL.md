@@ -976,3 +976,10 @@ Jurnalul sesiunilor, mutat neschimbat din `CLAUDE.md` pe 2026-09-19. Intrările 
   GitHub, `tests` și `pages` au trecut; pachetul servit (`index-DdLdYzXb.js`, cache
   `sidekeys-180fa39b877e`) e cel construit local, cu `isShell` în `sw.js`. `gh` nu e instalat în
   sesiune; rulările s-au citit din API-ul public al GitHub-ului. Neîncercat pe Genos.
+- **2026-12-07 (interfața nouă pe Genos)** — Claude i-a dat lui Edi o listă de opt verificări pe
+  sidekeys.app: cele trei uși, nivelul fără Play și Clear cu clapa conectată, „Sound in the app” în
+  Settings, cartea verdictului și zborul acordului, stelele care se umplu cu sunet, × și ! pe clape,
+  răsturnările în română și rândul de sub clapă, plus clapa scoasă din priză în timpul unui nivel.
+  Edi: „toate sunt bune”. Nicio problemă găsită, deci niciun test nou. Doar documentație:
+  `CLAUDE.md` mută punctele din „Ce așteaptă pe Edi” la „Verificat pe hardware”. Rămâne de
+  încercat doar un controller fără sunete.
