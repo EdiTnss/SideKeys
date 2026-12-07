@@ -2,6 +2,7 @@
   import Game from './screens/Game.svelte';
   import Home from './screens/Home.svelte';
   import Practice from './screens/Practice.svelte';
+  import Rush from './screens/Rush.svelte';
   import Settings from './screens/Settings.svelte';
   import Theory from './screens/Theory.svelte';
   import Training from './screens/Training.svelte';
@@ -15,7 +16,7 @@
     loadProgress, saveProgress, recordRun, recordPractice, dayStamp,
     streak, secondsOn, outcomesFor, dueReviews, nextLevel, levelAfter, levelById, reviewLevel,
     recordChallenge, challengeResult, challengeLevel, challengeNumber, challengeStates,
-    shareText, loadTraining, trainingPlan, KEYS, SHAPES, shapeQualities, DEFAULT_TRAINING,
+    shareText, loadTraining, trainingPlan, KEYS, SHAPES, shapeQualities, DEFAULT_TRAINING, loadRushRecords,
   } from './bridge/game';
   import { storageKey } from '../../src/storage.js';
 
@@ -42,6 +43,21 @@
   // What the stretch of training just finished came to, said once on the way back to its screen.
   let lastTraining = $state<{ minutes: number; played: number; clean: number; movement: number | null } | null>(null);
   let trainingRuns = 0;
+  // Chord Rush, opened from Practice. Like a level it has no navigation, only its way back.
+  let rushing = $state(false);
+  let rushBest = $state<number | null>(bestRush());
+  function bestRush() {
+    const scores = Object.values(loadRushRecords()).map(record => record.score);
+    return scores.length ? Math.max(...scores) : null;
+  }
+
+  /** A round of Chord Rush, filed as practice: its minutes and weak spots count, no star. */
+  function finishRush({ attempts, seconds }: { attempts: Attempt[]; seconds: number }) {
+    const { missed, cleared } = outcomesFor(attempts);
+    progress = recordPractice(progress, { today, seconds, missed, cleared });
+    saveProgress(progress);
+    rushBest = bestRush();
+  }
 
   // The first visit is three presses to a first chord, once per browser (docs/spec-ui.md). Someone
   // with progress already never sees it. Storage can throw; then it is simply shown again.
@@ -212,6 +228,7 @@
 
   function navigate(to: Tab) {
     playing = null;
+    rushing = false;
     if (to === 'learn' && tab === 'learn') lesson = null;
     if (to === 'practice') choosing = null;
     tab = to;
@@ -219,7 +236,7 @@
 
   // A new screen starts at its top: a result read at the bottom must not open the path halfway down.
   $effect(() => {
-    tab; choosing; lesson; playing;
+    tab; choosing; lesson; playing; rushing;
     window.scrollTo(0, 0);
   });
 
@@ -231,6 +248,10 @@
 
 {#if !welcomed && !playing}
   <Welcome instrument={instrument} onstart={welcome} />
+{:else if rushing}
+  <main class="focus">
+    <Rush instrument={instrument} onround={finishRush} onexit={() => (rushing = false)} />
+  </main>
 {:else if playing}
   <!-- A level has no navigation: the way out, the chord, the keys (docs/spec-ui.md). -->
   <main class="focus">
@@ -251,7 +272,7 @@
     {#if tab === 'practice' && choosing}
       <Training mode={choosing} last={lastTraining} onstart={startTraining} onback={() => (choosing = null)} />
     {:else if tab === 'practice'}
-      <Practice last={lastTraining} onresume={resumeTraining} onchoose={mode => { lastTraining = null; choosing = mode; }} />
+      <Practice last={lastTraining} rushBest={rushBest} onresume={resumeTraining} onchoose={mode => { lastTraining = null; choosing = mode; }} onrush={() => (rushing = true)} />
     {:else if tab === 'learn'}
       <Theory unit={lesson} instrument={instrument} onopen={unit => { lesson = unit; fromList = true; }} onplay={id => playLevel(id)}
               onback={() => { if (lesson !== null && fromList) lesson = null; else if (beforeTheory === 'learn') lesson = null; else { lesson = null; tab = beforeTheory; } }} />

@@ -636,6 +636,28 @@ Edi a ales pe 2026-10-30 **R3 (Sparks)** cu **W1 (Shake)**.
   Sunetele ascultă de același comutator din Setări; „reduce motion” oprește pop-ul și
   scânteile, stelele apar tot pe rând.
 
+## Chord Rush (2026-12-07)
+
+Cerut de Edi pe 2026-12-07, după demo-ul jucabil (https://claude.ai/artifact/Rt18pgZnrrDMVq3agJoRCz).
+Stă în ușa **Exersează**, ca un card (decizia A de pe 2026-12-07): fără stele, dar minutele și
+punctele slabe se înregistrează ca la Training. Regulile sunt în `src/game/rush.js`, testate în
+`test/rush.test.js`.
+
+- **60 de secunde.** Același acord nu vine de două ori la rând. Trei grupuri: Triade (major,
+  minor), Septacorduri (maj7, m7, 7, m7b5) și Tot (cele opt calități ale tablei), în 12
+  tonalități, scrise cu `chartSymbol`.
+- **Prețul unui răspuns.** Curat: combo +1 și 100 × multiplicatorul atins. Corect, dar nu curat:
+  combo-ul rămâne și primește 50 × multiplicatorul. Greșit: 0, combo-ul revine la zero, iar
+  acordul rămâne pe ecran. Sari peste: combo zero, acordul trece și nu intră în punctele slabe.
+- **Multiplicatorul**: ×2 la 3 curate la rând, ×3 la 6, ×4 de la 10. Propuse de Claude, de
+  calibrat după ce joacă Edi.
+- **Ghost-ul** e cea mai bună rundă a grupului, ținută în browser (`sidekeys.rush`) ca o linie
+  de [secunde, scor]. În rundă, un semn pe ceas arată unde era Ghost-ul la secunda asta, iar o
+  depășire după primele 3 secunde se anunță o dată. Un record e un scor peste Ghost; prima
+  rundă cu puncte e și ea record.
+- **Sunetul**: bătaia de marimba pe fundamentala acordului și „tuc”-ul, ca în nivele, plus un
+  tic în ultimele 5 secunde. Toate ascultă de comutatorul din Setări.
+
 ## Ce nu intră aici
 
 - Clasamentul challenge-ului zilei — singura excepție admisă la „fără clasamente" (`DIRECTION.md`),

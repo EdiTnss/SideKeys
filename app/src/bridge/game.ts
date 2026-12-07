@@ -33,3 +33,10 @@ export { GLOSSARY, GLOSSARY_GROUPS, glossaryTerm } from '../../../src/game/gloss
 
 // The word beside a chord played right, never the same one twice running.
 export { nextPraise } from '../../../src/game/praise.js';
+
+// Chord Rush: sixty seconds, a combo, and the best round as a ghost (docs/spec-game.md).
+export {
+  RUSH_SECONDS, RUSH_POOLS, CLEAN_POINTS, RIGHT_POINTS,
+  multiplier, nextThreshold, scoreAnswer, rushPool, drawRush, ghostAt, isRecord, loadRushRecords, saveRushRecord,
+} from '../../../src/game/rush.js';
+export { storageKey } from '../../../src/storage.js';
