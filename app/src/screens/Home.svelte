@@ -11,7 +11,7 @@
 
   // The Play door (docs/spec-ui.md): one obvious step, the day's two short things beside it, and
   // the whole path under them. Nothing here is shown before it means something.
-  let { stars, minutes, goal, played, next, reviews, challenge, rushBest = null, earBest = 0, onplay, onreview, onchallenge, ontheory, onrush, onear }: {
+  let { stars, minutes, goal, played, next, reviews, challenge, rushBest = null, earBest = 0, smoothBest = null, onplay, onreview, onchallenge, ontheory, onrush, onear, onsmooth }: {
     stars: Record<string, number>;
     minutes: number;
     goal: number;
@@ -30,8 +30,11 @@
     rushBest?: number | null;
     /** The longest run of right answers in Ghicește. */
     earBest?: number;
+    /** The smallest Smooth Operator total of any round, or null before the first. */
+    smoothBest?: number | null;
     onrush: () => void;
     onear: () => void;
+    onsmooth: () => void;
   } = $props();
 
   const pct = $derived(Math.min(100, Math.round((100 * minutes) / goal)));
@@ -112,6 +115,10 @@
             <span class="gicon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6 6 0 1 1 12 0c0 3-2 4.2-3 5.4-1 1.1-1 2.6-2.4 3.9A3 3 0 0 1 7.5 16"></path><path d="M10 8.5a2 2 0 1 1 4 0"></path></svg></span>
             <span class="gwords"><b>{t('ear.title')}</b><span>{earBest ? t('home.best', { score: earBest }) : t('home.earLine')}</span></span>
           </button>
+          <button type="button" class="game" onclick={onsmooth}>
+            <span class="gicon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16c3 0 3-6 6-6s3 4 6 4 3-6 6-6"></path><path d="M3 20h18"></path></svg></span>
+            <span class="gwords"><b>Smooth Operator</b><span>{smoothBest !== null ? t('home.smoothBest', { score: smoothBest }) : t('home.smoothLine')}</span></span>
+          </button>
         </div>
       </section>
 
@@ -184,13 +191,19 @@
     background: var(--ink); color: #14171a; font-size: 16px; font-weight: 600;
   }
   .games .kicker { margin: 0 0 8px; }
-  .game-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .game-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .game { justify-content: flex-start; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 14px; background: var(--surface); text-align: left; transition: transform 0.12s, border-color 0.15s; }
   .game:active { transform: scale(0.97); }
   .gicon { flex: none; width: 38px; height: 38px; border-radius: 10px; background: #1b1f22; display: grid; place-items: center; }
   .gwords { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .gwords b { font-size: 15px; font-weight: 600; }
   .gwords span { font-size: 12px; color: var(--ink-muted); }
+  /* On a phone the three stay on one row: the icon goes above the name, so the row stays one row. */
+  @container (max-width: 520px) {
+    .game { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
+    .gwords b { font-size: 13px; line-height: 1.2; }
+    .gwords span { font-size: 11px; }
+  }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .tiles.single { grid-template-columns: minmax(0, 1fr); }
   .tile { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 18px; container-type: inline-size; }

@@ -41,4 +41,6 @@ export {
 } from '../../../src/game/rush.js';
 // Ghicește: the app plays, the player names it (docs/spec-game.md).
 export { EAR_MODES, earLevels, earQuestion, spellVoicing } from '../../../src/game/ear.js';
+// Smooth Operator: a progression once through, scored by the semitones moved (docs/spec-game.md).
+export { SMOOTH_ROUNDS, smoothChords, smoothStep, smoothStars, loadSmoothRecords, saveSmoothRecord } from '../../../src/game/smooth.js';
 export { storageKey } from '../../../src/storage.js';

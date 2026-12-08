@@ -4,6 +4,7 @@
   import Practice from './screens/Practice.svelte';
   import Rush from './screens/Rush.svelte';
   import Ear from './screens/Ear.svelte';
+  import Smooth from './screens/Smooth.svelte';
   import Settings from './screens/Settings.svelte';
   import Theory from './screens/Theory.svelte';
   import Training from './screens/Training.svelte';
@@ -17,7 +18,7 @@
     loadProgress, saveProgress, recordRun, recordPractice, dayStamp,
     streak, secondsOn, outcomesFor, dueReviews, nextLevel, levelAfter, levelById, reviewLevel,
     recordChallenge, challengeResult, challengeLevel, challengeNumber, challengeStates,
-    shareText, loadTraining, trainingPlan, KEYS, SHAPES, shapeQualities, DEFAULT_TRAINING, loadRushRecords,
+    shareText, loadTraining, trainingPlan, KEYS, SHAPES, shapeQualities, DEFAULT_TRAINING, loadRushRecords, loadSmoothRecords,
   } from './bridge/game';
   import { storageKey } from '../../src/storage.js';
 
@@ -48,6 +49,17 @@
   // their way back.
   let rushing = $state(false);
   let earing = $state(false);
+  let smoothing = $state(false);
+  let smoothBest = $state(bestSmooth());
+  function bestSmooth(): number | null {
+    const totals = Object.values(loadSmoothRecords());
+    return totals.length ? Math.min(...totals) : null;
+  }
+  /** A pass of Smooth Operator, filed like a round of Rush. */
+  function finishSmooth(run: { attempts: Attempt[]; seconds: number }) {
+    finishRush(run);
+    smoothBest = bestSmooth();
+  }
   let earBest = $state(bestEar());
   function bestEar(): number {
     try { return Number(JSON.parse(localStorage.getItem(storageKey('ear')) ?? '{}').best) || 0; } catch { return 0; }
@@ -242,6 +254,7 @@
     playing = null;
     rushing = false;
     earing = false;
+    smoothing = false;
     if (to === 'learn' && tab === 'learn') lesson = null;
     if (to === 'practice') choosing = null;
     tab = to;
@@ -249,7 +262,7 @@
 
   // A new screen starts at its top: a result read at the bottom must not open the path halfway down.
   $effect(() => {
-    tab; choosing; lesson; playing; rushing; earing;
+    tab; choosing; lesson; playing; rushing; earing; smoothing;
     window.scrollTo(0, 0);
   });
 
@@ -264,6 +277,10 @@
 {:else if rushing}
   <main class="focus">
     <Rush instrument={instrument} onround={finishRush} onexit={() => (rushing = false)} />
+  </main>
+{:else if smoothing}
+  <main class="focus">
+    <Smooth instrument={instrument} onround={finishSmooth} onexit={() => (smoothing = false)} />
   </main>
 {:else if earing}
   <main class="focus">
@@ -308,6 +325,8 @@
         earBest={earBest}
         onrush={() => (rushing = true)}
         onear={() => (earing = true)}
+        smoothBest={smoothBest}
+        onsmooth={() => (smoothing = true)}
         onplay={(unit, plan) => (playing = { unit, plan })}
         onreview={startReview}
         onchallenge={startChallenge}

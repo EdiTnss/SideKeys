@@ -676,6 +676,24 @@ Regulile stau în `src/game/ear.js`, verificate de `test/ear.test.js` contra ana
 - **Unde stă** (Edi, 2026-12-08, pe card): în rândul „Jocuri rapide” din Play, lângă Chord Rush,
   nu în Exersează.
 
+## Smooth Operator (2026-12-08, în Play)
+
+O progresie cântată o dată, orice voicing; scorul e suma semitonurilor parcurse de voci de la un
+acord la altul (`compareVoicings`, aceeași măsură ca a treia stea). Mai puțin e mai bine; primul
+acord e gratis. Regulile stau în `src/game/smooth.js`, testate în `test/smooth.test.js`.
+
+- **Trei runde**: ii–V–I în C, Bb, Ab (coboară pe tonuri); turnaround-ul în F de două ori, cu
+  Fmaj7 la final; ii–V–i minor în D și C. Acordurile vin din biblioteca de progresii, fiecare o
+  dată unde grila îl repetă.
+- **Stelele** vin din media pe voce față de pragul celei de-a treia stele pentru progresia
+  respectivă (`movementThreshold`): trei la prag sau sub, două până la 1,6 × prag, altfel una.
+  Pentru minor nu există prag măsurat, deci se folosește cel implicit.
+- Un acord greșit nu avansează și nu adaugă semitonuri: se cântă din nou. „Anulează” scoate
+  ultimul acord și pasul lui.
+- **Recordul e totalul cel mai mic** pe rundă (`sidekeys.smooth`). Vocile se desenează pe
+  măsură ce cânți: verde pentru o notă ținută, alb pentru un pas mic, portocaliu peste 2 semitonuri.
+- Minutele și punctele slabe se înregistrează ca la Chord Rush.
+
 ## Ce nu intră aici
 
 - Clasamentul challenge-ului zilei — singura excepție admisă la „fără clasamente" (`DIRECTION.md`),

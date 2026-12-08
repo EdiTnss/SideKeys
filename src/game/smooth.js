@@ -20,7 +20,10 @@ function chain(id, key) {
   return out;
 }
 
-/** The rounds, by id: what is played, and which progression's bar the stars use. */
+/**
+ * The rounds, by id: what is played, and which progression's bar the stars use.
+ * @type {Readonly<Record<string, { name: string, bar: string, chords: () => string[] }>>}
+ */
 export const SMOOTH_ROUNDS = Object.freeze({
   'ii-V-I-x3': { name: 'ii–V–I: C, Bb, Ab', bar: 'ii-V-I', chords: () => [...chain('ii-V-I', 'C'), ...chain('ii-V-I', 'Bb'), ...chain('ii-V-I', 'Ab')] },
   turn: { name: 'Turnaround: F ×2', bar: 'turnaround', chords: () => { const once = chain('turnaround', 'F'); return [...once, ...once, 'Fmaj7']; } },
