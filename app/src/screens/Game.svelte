@@ -123,6 +123,10 @@
 
   // The word beside a chord played right: an id, said in the language of the moment.
   let praise = $state<string | null>(null);
+  // Clean chords in a row (2026-12-07, approved with Chord Rush): shown from three, nothing
+  // more. It does not touch the stars, which stay Right · Clean · Smooth.
+  let combo = $state(0);
+  let lostCombo = $state(0);
 
   // The last chord's own verdict — the sparks, the word, the sound — used to be cut off by the
   // result, which came in the same frame (review of 2026-10-30, #4). So the result waits a
@@ -235,6 +239,9 @@
     // of the time being kept (Edi, at the Genos, the same day). The movement stays.
     verdicts += 1;
     const sound = !level.timed;
+    const before = combo;
+    combo = isClean(answered.analysis, { texture: answered.texture }) ? combo + 1 : isRight(answered.analysis, { texture: answered.texture }) ? combo : 0;
+    lostCombo = combo === 0 && before >= 3 ? before : 0;
     if (isRight(answered.analysis, { texture: answered.texture })) {
       praise = nextPraise(praise);
       burst += 1;
@@ -568,6 +575,7 @@
           <span class="judged" use:arrive={true}>{judged}<span class="sign">✓</span></span>
           <span class="said">{star}{#if shape}{' — '}<Glossed text={shape} />{/if}{#if anticipated}<small>{t('game.anticipated')}</small>{/if}</span>
           {#if praise}<span class="praise">{t(`praise.${praise}`)}</span>{/if}
+          {#if combo >= 3}<span class="combo" class:hot={combo >= 6}>{t('game.combo', { count: combo })}</span>{/if}
         </p>
       {:else if shapeMiss}
         <p class="star slip none shake" out:slipOut|global>
@@ -583,6 +591,7 @@
       {/if}
       {/key}
 
+      {#if lostCombo && !nudge}<p class="spelled lost">{t('rush.comboLost', { count: lostCombo })}</p>{/if}
       {#if star && instead && !nudge}
         <!-- Right, with more on top: the star stands, and this says what was played (Edi, 2026-10-29). -->
         <p class="spelled">{t('game.youPlayed', { chord: instead })}</p>
@@ -735,6 +744,8 @@
   .star.right { color: var(--ink); }
   .star.none { color: var(--avoid); }
   /* The word beside a star pops in; a miss shakes, with the wrong key under it (app.css). */
+  .combo { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 12px; background: #2e9e5b33; color: var(--chord-tone); font-size: 13px; font-weight: 700; animation: praise-pop 300ms ease-out both; }
+  .combo.hot { background: var(--chord-tone); color: #04140d; box-shadow: 0 0 18px #2e9e5b66; }
   .praise { display: inline-block; color: var(--ink); animation: praise-pop 300ms ease-out both; }
   @keyframes praise-pop { 0% { opacity: 0; transform: scale(1.35); } 60% { opacity: 1; } 100% { transform: none; } }
   .shake { animation: verdict-shake 280ms ease-out; }
@@ -742,7 +753,7 @@
     0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); }
     60% { transform: translateX(-2px); } 80% { transform: translateX(1px); }
   }
-  @media (prefers-reduced-motion: reduce) { .praise, .shake { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .praise, .shake, .combo { animation: none; } }
   .judged {
     display: inline-block; font-size: 36px; line-height: 1; letter-spacing: -0.04em; color: var(--ink);
     transform-origin: 0 100%;

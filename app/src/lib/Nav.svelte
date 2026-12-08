@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type Tab = 'play' | 'practice' | 'learn' | 'settings';
+  export type Tab = 'play' | 'practice' | 'learn' | 'settings' | 'progress';
 </script>
 
 <script lang="ts">
@@ -76,7 +76,9 @@
   {@render logo()}
   {@render keyboardState(false)}
   {#if streak > 0}
-    <span class="chip streak" title={t('nav.streak', { count: streak })}>{@render flame()}{streak}</span>
+    <!-- The streak opens the Progress page (Edi, 2026-12-07). -->
+    <button type="button" class="chip streak" class:on={tab === 'progress'} title={t('nav.streak', { count: streak })}
+            aria-label={t('nav.progress')} onclick={() => onnav('progress')}>{@render flame()}{streak}</button>
   {/if}
   <button type="button" class="icon" class:on={tab === 'settings'} aria-label={t('nav.settings')}
           aria-current={tab === 'settings' ? 'page' : undefined} onclick={() => onnav('settings')}>{@render gear()}</button>
@@ -98,7 +100,7 @@
   </nav>
   <div class="foot">
     {#if streak > 0}
-      <span class="row">{@render flame()}{t('nav.streak', { count: streak })}</span>
+      <button type="button" class="row link" class:on={tab === 'progress'} onclick={() => onnav('progress')}>{@render flame()}{t('nav.streak', { count: streak })}</button>
     {/if}
     <span class="row">{@render keyboardState(true)}</span>
     {#if !instrument.hardware.length && instrument.status.level === 'warn'}
@@ -129,7 +131,8 @@
   }
   .chip .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
   .chip.connect { cursor: pointer; border-color: var(--accent); }
-  .chip.streak { font-weight: 600; }
+  .chip.streak { font-weight: 600; cursor: pointer; }
+  .chip.streak.on { border-color: var(--ink-muted); }
   .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--chord-tone); }
   .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .icon {

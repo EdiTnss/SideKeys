@@ -43,4 +43,6 @@ export {
 export { EAR_MODES, earLevels, earQuestion, spellVoicing } from '../../../src/game/ear.js';
 // Smooth Operator: a progression once through, scored by the semitones moved (docs/spec-game.md).
 export { SMOOTH_ROUNDS, smoothChords, smoothStep, smoothStars, loadSmoothRecords, saveSmoothRecord } from '../../../src/game/smooth.js';
+// The Progress page: the twelve-key board, the streak with freezes, the backup.
+export { BOARD_KEYS, recordMastery, masteryBoard, keptStreak, exportProgress, importProgress, resetProgress } from '../../../src/game/mastery.js';
 export { storageKey } from '../../../src/storage.js';

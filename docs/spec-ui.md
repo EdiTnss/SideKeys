@@ -74,6 +74,10 @@ ajunge la ele. Nicio regulă din `src/` nu se mută în shell.
 - **„Exersează X”** din Rezultat pornește un drill de Training pe calitatea slabă, în toate cele
   12 tonalități, în forma nivelului dacă forma există pentru acea calitate. Nu schimbă alegerile
   salvate ale Training-ului.
+- **Jocuri rapide** (Edi, 2026-12-08): pe Play, sub pasul următor, un singur rând cu trei plăcuțe:
+  Chord Rush, Ghicește, Smooth Operator. Pe telefon rămân pe un rând, cu iconița deasupra numelui.
+  După prima rundă de Rush, plăcuța lui spune „Bate-ți ghost-ul: N”.
+- **Progres** se deschide din seria de zile și din Setări (`spec-game.md`, „Progres”).
 - **„Comping peste bas”** din Practice duce la Laborator (`lab/`), unde e raportul. Rămâne marcat
   „avansat” și în engleză până ajunge în joc.
 - **Pe ceas, timpul se vede și o măsură tăcută se spune** (Edi, 2026-11-01, review #16). Sub

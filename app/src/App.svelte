@@ -5,6 +5,7 @@
   import Rush from './screens/Rush.svelte';
   import Ear from './screens/Ear.svelte';
   import Smooth from './screens/Smooth.svelte';
+  import Progress from './screens/Progress.svelte';
   import Settings from './screens/Settings.svelte';
   import Theory from './screens/Theory.svelte';
   import Training from './screens/Training.svelte';
@@ -16,7 +17,7 @@
   import { isClean } from './bridge/theory';
   import {
     loadProgress, saveProgress, recordRun, recordPractice, dayStamp,
-    streak, secondsOn, outcomesFor, dueReviews, nextLevel, levelAfter, levelById, reviewLevel,
+    keptStreak, recordMastery, secondsOn, outcomesFor, dueReviews, nextLevel, levelAfter, levelById, reviewLevel,
     recordChallenge, challengeResult, challengeLevel, challengeNumber, challengeStates,
     shareText, loadTraining, trainingPlan, KEYS, SHAPES, shapeQualities, DEFAULT_TRAINING, loadRushRecords, loadSmoothRecords,
   } from './bridge/game';
@@ -78,7 +79,7 @@
   /** A round of Chord Rush, filed as practice: its minutes and weak spots count, no star. */
   function finishRush({ attempts, seconds }: { attempts: Attempt[]; seconds: number }) {
     const { missed, cleared } = outcomesFor(attempts);
-    progress = recordPractice(progress, { today, seconds, missed, cleared });
+    progress = recordMastery(recordPractice(progress, { today, seconds, missed, cleared }), attempts);
     saveProgress(progress);
     rushBest = bestRush();
   }
@@ -109,7 +110,9 @@
   const due = $derived(dueReviews(progress, today));
   const next = $derived(nextLevel(progress.stars, progress.last));
   const played = $derived(Object.keys(progress.days ?? {}).length > 0);
-  const days = $derived(streak(progress, today));
+  // The streak as told everywhere: a missed day bridged by a freeze when one is banked.
+  const kept = $derived(keptStreak(progress, today));
+  const days = $derived(kept.count);
   const minutes = $derived(Math.round(secondsOn(progress, today) / 60));
 
   // The level after the one being played, offered once this one has a star. Inside a unit that
@@ -146,7 +149,7 @@
     // so a key per date would grow for ever and be read by nothing. The plan keeps its dated id,
     // which is what remounts the screen for a new day.
     const levelId = isChallenge ? 'challenge' : playing.plan.id;
-    let filed = recordRun(progress, { levelId, stars, today, seconds, missed, cleared });
+    let filed = recordMastery(recordRun(progress, { levelId, stars, today, seconds, missed, cleared }), attempts);
     const grid = isChallenge ? (challengeStates(attempts) as string[]) : null;
     if (first && grid) {
       filed = recordChallenge(filed, { date: today, number: challengeNumber(today), states: grid, stars });
@@ -182,7 +185,7 @@
   function finishTraining({ attempts, seconds, movement }:
                           { attempts: Attempt[]; seconds: number; movement: number | null }) {
     const { missed, cleared } = outcomesFor(attempts);
-    progress = recordPractice(progress, { today, seconds, missed, cleared });
+    progress = recordMastery(recordPractice(progress, { today, seconds, missed, cleared }), attempts);
     saveProgress(progress);
     lastTraining = {
       minutes: Math.round(seconds / 60),
@@ -311,7 +314,9 @@
       <Theory unit={lesson} instrument={instrument} onopen={unit => { lesson = unit; fromList = true; }} onplay={id => playLevel(id)}
               onback={() => { if (lesson !== null && fromList) lesson = null; else if (beforeTheory === 'learn') lesson = null; else { lesson = null; tab = beforeTheory; } }} />
     {:else if tab === 'settings'}
-      <Settings instrument={instrument} streak={days} minutes={minutes} goal={GOAL_MINUTES} />
+      <Settings instrument={instrument} streak={days} minutes={minutes} goal={GOAL_MINUTES} onprogress={() => (tab = 'progress')} />
+    {:else if tab === 'progress'}
+      <Progress progress={progress} kept={kept} today={today} />
     {:else}
       <Home
         stars={progress.stars}

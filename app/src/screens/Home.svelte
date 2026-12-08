@@ -109,7 +109,7 @@
         <div class="game-row">
           <button type="button" class="game" onclick={onrush}>
             <span class="gicon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg></span>
-            <span class="gwords"><b>Chord Rush</b><span>{rushBest ? t('home.best', { score: rushBest }) : t('home.rushLine')}</span></span>
+            <span class="gwords"><b>Chord Rush</b><span>{rushBest ? t('home.beatGhost', { score: rushBest }) : t('home.rushLine')}</span></span>
           </button>
           <button type="button" class="game" onclick={onear}>
             <span class="gicon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6 6 0 1 1 12 0c0 3-2 4.2-3 5.4-1 1.1-1 2.6-2.4 3.9A3 3 0 0 1 7.5 16"></path><path d="M10 8.5a2 2 0 1 1 4 0"></path></svg></span>

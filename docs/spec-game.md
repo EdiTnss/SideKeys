@@ -694,6 +694,28 @@ acord e gratis. Regulile stau în `src/game/smooth.js`, testate în `test/smooth
   măsură ce cânți: verde pentru o notă ținută, alb pentru un pas mic, portocaliu peste 2 semitonuri.
 - Minutele și punctele slabe se înregistrează ca la Chord Rush.
 
+## Progres (2026-12-08)
+
+Pagina se deschide din seria de zile (chip-ul de sus pe telefon, rândul din coloana stângă pe
+desktop) și din Setări. Regulile stau în `src/game/mastery.js`, testate în `test/mastery.test.js`.
+
+- **Zile de pauză** (streak freeze): la fiecare a șaptea zi la rând se câștigă una, cel mult două
+  în rezervă; o zi ratată folosește una și seria rămâne. Se calculează doar din `days`, fără stare
+  nouă, iar seria afișată peste tot în aplicație e cea cu zilele de pauză (`keptStreak`). Azi nu
+  e niciodată ratat: ziua nu s-a terminat.
+- **Douăsprezece tonalități**: fiecare acord judecat (nivel, provocare, Training, Rush, Smooth) se
+  numără în `progress.mastery` sub `tonalitate|calitate`, cu C# și Db în aceeași coloană. Niveluri:
+  necântat, încercat, pe jumătate curat (≥ 4 încercări, ≥ 50%), stăpânit (≥ 5, ≥ 80% curate).
+- **Datele tale** (#36 din tur): exportul salvează toate cheile `sidekeys.*` într-un JSON; importul
+  le înlocuiește (nu amestecă) și refuză orice fișier care nu e o copie SideKeys; resetul șterge
+  tot în afară de limbă și de „welcomed”, după a doua apăsare (fără dialog de browser).
+
+## Combo în nivele (2026-12-08)
+
+Acordurile curate la rând se numără și în nivele: de la 3 apare „Combo N” lângă cuvântul de laudă,
+aprins de la 6; o greșeală după un combo de cel puțin 3 spune „combo de N pierdut”. Un acord doar
+Right ține combo-ul. **Nu schimbă stelele**, care rămân Right · Clean · Smooth.
+
 ## Ce nu intră aici
 
 - Clasamentul challenge-ului zilei — singura excepție admisă la „fără clasamente" (`DIRECTION.md`),
