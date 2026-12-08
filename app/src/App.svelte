@@ -3,6 +3,7 @@
   import Home from './screens/Home.svelte';
   import Practice from './screens/Practice.svelte';
   import Rush from './screens/Rush.svelte';
+  import Ear from './screens/Ear.svelte';
   import Settings from './screens/Settings.svelte';
   import Theory from './screens/Theory.svelte';
   import Training from './screens/Training.svelte';
@@ -43,8 +44,19 @@
   // What the stretch of training just finished came to, said once on the way back to its screen.
   let lastTraining = $state<{ minutes: number; played: number; clean: number; movement: number | null } | null>(null);
   let trainingRuns = 0;
-  // Chord Rush, opened from Practice. Like a level it has no navigation, only its way back.
+  // The quick games, opened from the row on Play. Like a level they have no navigation, only
+  // their way back.
   let rushing = $state(false);
+  let earing = $state(false);
+  let earBest = $state(bestEar());
+  function bestEar(): number {
+    try { return Number(JSON.parse(localStorage.getItem(storageKey('ear')) ?? '{}').best) || 0; } catch { return 0; }
+  }
+  /** A question of Ghicește answered: its seconds count for today, like any practice. */
+  function finishEar(seconds: number) {
+    progress = recordPractice(progress, { today, seconds: Math.min(seconds, 60), missed: [], cleared: [] });
+    saveProgress(progress);
+  }
   let rushBest = $state<number | null>(bestRush());
   function bestRush() {
     const scores = Object.values(loadRushRecords()).map(record => record.score);
@@ -229,6 +241,7 @@
   function navigate(to: Tab) {
     playing = null;
     rushing = false;
+    earing = false;
     if (to === 'learn' && tab === 'learn') lesson = null;
     if (to === 'practice') choosing = null;
     tab = to;
@@ -236,7 +249,7 @@
 
   // A new screen starts at its top: a result read at the bottom must not open the path halfway down.
   $effect(() => {
-    tab; choosing; lesson; playing; rushing;
+    tab; choosing; lesson; playing; rushing; earing;
     window.scrollTo(0, 0);
   });
 
@@ -251,6 +264,10 @@
 {:else if rushing}
   <main class="focus">
     <Rush instrument={instrument} onround={finishRush} onexit={() => (rushing = false)} />
+  </main>
+{:else if earing}
+  <main class="focus">
+    <Ear instrument={instrument} onround={finishEar} onexit={() => { earing = false; earBest = bestEar(); }} />
   </main>
 {:else if playing}
   <!-- A level has no navigation: the way out, the chord, the keys (docs/spec-ui.md). -->
@@ -272,7 +289,7 @@
     {#if tab === 'practice' && choosing}
       <Training mode={choosing} last={lastTraining} onstart={startTraining} onback={() => (choosing = null)} />
     {:else if tab === 'practice'}
-      <Practice last={lastTraining} rushBest={rushBest} onresume={resumeTraining} onchoose={mode => { lastTraining = null; choosing = mode; }} onrush={() => (rushing = true)} />
+      <Practice last={lastTraining} onresume={resumeTraining} onchoose={mode => { lastTraining = null; choosing = mode; }} />
     {:else if tab === 'learn'}
       <Theory unit={lesson} instrument={instrument} onopen={unit => { lesson = unit; fromList = true; }} onplay={id => playLevel(id)}
               onback={() => { if (lesson !== null && fromList) lesson = null; else if (beforeTheory === 'learn') lesson = null; else { lesson = null; tab = beforeTheory; } }} />
@@ -287,6 +304,10 @@
         next={next as { unit: Unit; level: LevelPlan; stars: number; played: boolean } | null}
         reviews={due}
         challenge={challenge}
+        rushBest={rushBest}
+        earBest={earBest}
+        onrush={() => (rushing = true)}
+        onear={() => (earing = true)}
         onplay={(unit, plan) => (playing = { unit, plan })}
         onreview={startReview}
         onchallenge={startChallenge}

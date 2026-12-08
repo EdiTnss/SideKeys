@@ -237,18 +237,27 @@ export function createInstrument({
      * Sounds a voicing that nobody is judging: an example on a theory page. It goes to the
      * page's own voice and never through the capture, so it is heard and not answered.
      */
-    audition(notes: number[], ms = 1600) {
+    audition(notes: number[], ms = 1600, stagger = 0) {
       loadSound();
       stopAudition();
       // The voice may change from synth to piano while this rings, and a note has to be let go
-      // by the voice that started it.
+      // by the voice that started it. With a stagger, the notes go in one by one from the bottom
+      // (a broken chord, for an ear that wants to hear each voice).
       const ringing = voice;
-      for (const note of notes) ringing.send([0x90, note, 80]);
-      const timer = setTimeout(() => {
+      const starts: ReturnType<typeof setTimeout>[] = [];
+      notes.forEach((note, at) => {
+        if (!stagger || at === 0) ringing.send([0x90, note, 80]);
+        else starts.push(setTimeout(() => ringing.send([0x90, note, 80]), at * stagger));
+      });
+      const release = () => {
+        starts.forEach(clearTimeout);
         for (const note of notes) ringing.send([0x80, note, 0]);
+      };
+      const timer = setTimeout(() => {
+        release();
         if (auditioning?.timer === timer) auditioning = null;
-      }, ms);
-      auditioning = { timer, stop: () => { for (const note of notes) ringing.send([0x80, note, 0]); } };
+      }, ms + stagger * notes.length);
+      auditioning = { timer, stop: release };
     },
     /** Lets go of an example that is still ringing, for when its page is left. */
     hush: stopAudition,

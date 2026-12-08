@@ -39,4 +39,6 @@ export {
   RUSH_SECONDS, RUSH_POOLS, CLEAN_POINTS, RIGHT_POINTS,
   multiplier, nextThreshold, scoreAnswer, rushPool, drawRush, ghostAt, isRecord, loadRushRecords, saveRushRecord,
 } from '../../../src/game/rush.js';
+// Ghicește: the app plays, the player names it (docs/spec-game.md).
+export { EAR_MODES, earLevels, earQuestion, spellVoicing } from '../../../src/game/ear.js';
 export { storageKey } from '../../../src/storage.js';

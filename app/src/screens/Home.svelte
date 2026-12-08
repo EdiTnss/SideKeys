@@ -11,7 +11,7 @@
 
   // The Play door (docs/spec-ui.md): one obvious step, the day's two short things beside it, and
   // the whole path under them. Nothing here is shown before it means something.
-  let { stars, minutes, goal, played, next, reviews, challenge, onplay, onreview, onchallenge, ontheory }: {
+  let { stars, minutes, goal, played, next, reviews, challenge, rushBest = null, earBest = 0, onplay, onreview, onchallenge, ontheory, onrush, onear }: {
     stars: Record<string, number>;
     minutes: number;
     goal: number;
@@ -26,6 +26,12 @@
     onreview: () => void;
     onchallenge: () => void;
     ontheory: (unit: string) => void;
+    /** The best Chord Rush score of any pool, or null before the first round. */
+    rushBest?: number | null;
+    /** The longest run of right answers in Ghicește. */
+    earBest?: number;
+    onrush: () => void;
+    onear: () => void;
   } = $props();
 
   const pct = $derived(Math.min(100, Math.round((100 * minutes) / goal)));
@@ -92,6 +98,22 @@
           <p class="line">{t('today.allDoneLine')}</p>
         </section>
       {/if}
+
+      <!-- The quick games, one compact row under the next step (Edi, 2026-12-08): seen without
+           being looked for, and small enough that Play stays one obvious step. -->
+      <section class="games" aria-labelledby="games-title">
+        <h2 id="games-title" class="kicker">{t('home.games')}</h2>
+        <div class="game-row">
+          <button type="button" class="game" onclick={onrush}>
+            <span class="gicon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg></span>
+            <span class="gwords"><b>Chord Rush</b><span>{rushBest ? t('home.best', { score: rushBest }) : t('home.rushLine')}</span></span>
+          </button>
+          <button type="button" class="game" onclick={onear}>
+            <span class="gicon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6 6 0 1 1 12 0c0 3-2 4.2-3 5.4-1 1.1-1 2.6-2.4 3.9A3 3 0 0 1 7.5 16"></path><path d="M10 8.5a2 2 0 1 1 4 0"></path></svg></span>
+            <span class="gwords"><b>{t('ear.title')}</b><span>{earBest ? t('home.best', { score: earBest }) : t('home.earLine')}</span></span>
+          </button>
+        </div>
+      </section>
 
       <div class="tiles" class:single={!reviews.length}>
         <section class="tile">
@@ -161,6 +183,14 @@
     margin-top: 16px; min-height: 52px; padding: 0 30px; border-color: var(--ink);
     background: var(--ink); color: #14171a; font-size: 16px; font-weight: 600;
   }
+  .games .kicker { margin: 0 0 8px; }
+  .game-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .game { justify-content: flex-start; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 14px; background: var(--surface); text-align: left; transition: transform 0.12s, border-color 0.15s; }
+  .game:active { transform: scale(0.97); }
+  .gicon { flex: none; width: 38px; height: 38px; border-radius: 10px; background: #1b1f22; display: grid; place-items: center; }
+  .gwords { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .gwords b { font-size: 15px; font-weight: 600; }
+  .gwords span { font-size: 12px; color: var(--ink-muted); }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .tiles.single { grid-template-columns: minmax(0, 1fr); }
   .tile { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 18px; container-type: inline-size; }

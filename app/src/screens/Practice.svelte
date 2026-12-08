@@ -7,17 +7,13 @@
 
   // The Practice door (docs/spec-ui.md): the last thing practised, one press away, and the three
   // kinds of practice under it, each said in a line. The choices themselves stay on Training.
-  let { last = null, rushBest = null, onresume, onchoose, onrush }: {
+  let { last = null, onresume, onchoose }: {
     /** The stretch just finished, said once on the way back in. */
     last?: { minutes: number; played: number; clean: number } | null;
     /** Starts again with the choices saved last time. */
     onresume: () => void;
     /** Opens the choices for one kind of practice. */
     onchoose: (mode: Mode) => void;
-    /** The best Chord Rush score of any pool, or null before the first round. */
-    rushBest?: number | null;
-    /** Opens Chord Rush. */
-    onrush: () => void;
   } = $props();
 
   const saved = loadTraining() as {
@@ -66,14 +62,6 @@
 
   <p class="kicker or">{t('practice.or')}</p>
   <div class="cards">
-    <button type="button" class="card" onclick={onrush}>
-      <span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg></span>
-      <span class="words">
-        <span class="what">{t('practice.rush')}</span>
-        <span class="muted small">{t('practice.rushLine')}</span>
-        {#if rushBest}<span class="best small">{t('practice.rushBest', { score: rushBest })}</span>{/if}
-      </span>
-    </button>
     <button type="button" class="card" onclick={() => onchoose('drill')}>
       <span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span>
       <span class="words">
@@ -122,7 +110,6 @@
     background: var(--ink); color: #0a0b0c;
   }
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .best { color: var(--chord-tone); font-weight: 600; }
   .card {
     display: flex; flex-direction: column; gap: 12px; padding: 20px;
     border: 1px solid var(--border); border-radius: 18px; background: var(--surface);

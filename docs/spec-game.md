@@ -636,10 +636,10 @@ Edi a ales pe 2026-10-30 **R3 (Sparks)** cu **W1 (Shake)**.
   Sunetele ascultă de același comutator din Setări; „reduce motion” oprește pop-ul și
   scânteile, stelele apar tot pe rând.
 
-## Chord Rush (2026-12-07)
+## Chord Rush (2026-12-07, în Play din 2026-12-08)
 
 Cerut de Edi pe 2026-12-07, după demo-ul jucabil (https://claude.ai/artifact/Rt18pgZnrrDMVq3agJoRCz).
-Stă în ușa **Exersează**, ca un card (decizia A de pe 2026-12-07): fără stele, dar minutele și
+Stă în rândul **Jocuri rapide** din Play (Edi, 2026-12-08; până atunci era un card în Exersează): fără stele, dar minutele și
 punctele slabe se înregistrează ca la Training. Regulile sunt în `src/game/rush.js`, testate în
 `test/rush.test.js`.
 
@@ -657,6 +657,24 @@ punctele slabe se înregistrează ca la Training. Regulile sunt în `src/game/ru
   rundă cu puncte e și ea record.
 - **Sunetul**: bătaia de marimba pe fundamentala acordului și „tuc”-ul, ca în nivele, plus un
   tic în ultimele 5 secunde. Toate ascultă de comutatorul din Setări.
+
+## Ghicește (2026-12-07, în Play din 2026-12-08)
+
+Antrenament de ureche: aplicația cântă, jucătorul numește. Merge fără clapă, deci și pe telefon.
+Regulile stau în `src/game/ear.js`, verificate de `test/ear.test.js` contra analizorului.
+
+- **Trei moduri**, fiecare cu nivelele lui: Acordul (Triade: major, minor, sus4; Septacorduri:
+  maj7, m7, 7, ø7, °7; Extensii: maj7, m7, 6, 9, 13, 7♯11, maj7♯11, cerute de Edi), Voicing-ul
+  (3 forme: close, drop 2, shell; 4 forme: plus rootless A), Progresia (Pop și Jazz, câte patru
+  acorduri, basul pe fundamentală, mâna dreaptă cu cea mai mică mișcare).
+- **Răspunsul la voicing e ce citește analizorul** în notele cântate, nu forma cerută
+  generatorului: dacă cele două ar diferi, ecranul ar contrazice motorul.
+- Motorul nu are triade mărite sau micșorate (`dim` e dim7), de aceea triadele sunt major, minor, sus4.
+- Progresiile se cer doar în tonalitățile care se scriu simplu (C, F, Bb, Eb, G, D, A).
+- După răspuns: acordul scris, notele cu octava, clapa colorată pe rol. Seria „la rând” și
+  recordul se țin în `sidekeys.ear`. Secundele contează pentru minutele zilei, fără stele.
+- **Unde stă** (Edi, 2026-12-08, pe card): în rândul „Jocuri rapide” din Play, lângă Chord Rush,
+  nu în Exersează.
 
 ## Ce nu intră aici
 
