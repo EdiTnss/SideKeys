@@ -46,3 +46,7 @@ export { SMOOTH_ROUNDS, smoothChords, smoothStep, smoothStars, loadSmoothRecords
 // The Progress page: the twelve-key board, the streak with freezes, the backup.
 export { BOARD_KEYS, recordMastery, masteryBoard, keptStreak, exportProgress, importProgress, resetProgress } from '../../../src/game/mastery.js';
 export { storageKey } from '../../../src/storage.js';
+
+// Screen addresses in the hash, so Back stays inside the app and a lesson can be linked
+// (review of 2026-10-30, #29).
+export { parseRoute, formatRoute, isFocus } from '../../../src/game/route.js';

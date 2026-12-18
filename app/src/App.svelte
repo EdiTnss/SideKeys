@@ -17,10 +17,11 @@
   import { isClean } from './bridge/theory';
   import {
     loadProgress, saveProgress, recordRun, recordPractice, dayStamp,
-    keptStreak, recordMastery, secondsOn, outcomesFor, dueReviews, nextLevel, levelAfter, levelById, reviewLevel,
+    keptStreak, recordMastery, secondsOn, outcomesFor, dueReviews, nextLevel, levelAfter, levelById, reviewLevel, pathState,
     recordChallenge, challengeResult, challengeLevel, challengeNumber, challengeStates,
     shareText, loadTraining, trainingPlan, KEYS, SHAPES, shapeQualities, DEFAULT_TRAINING, loadRushRecords, loadSmoothRecords,
   } from './bridge/game';
+  import { parseRoute, formatRoute, isFocus } from './bridge/game';
   import { storageKey } from '../../src/storage.js';
 
   /** Fifteen minutes is the daily goal until someone asks to change it. */
@@ -273,9 +274,110 @@
   function leaveGame() {
     playing = null;
   }
+
+  // ---- Addresses (review of 2026-10-30, #29) ----
+  // The screen is still decided by the state above; the address follows it, and Back and a
+  // pasted link set the state from the address. Each entry this app writes carries its place in
+  // `stack`, so a way out that leads where the player came from steps back in the history
+  // instead of piling a new entry on top: Back after leaving a level then leaves the app, as it
+  // should, rather than walking into the level again.
+
+  /** Where the screen on show lives. */
+  const route = $derived.by(() => {
+    if (rushing) return { screen: 'rush', arg: null };
+    if (smoothing) return { screen: 'smooth', arg: null };
+    if (earing) return { screen: 'ear', arg: null };
+    if (playing) {
+      const kind = playing.unit.id;
+      if (kind === 'challenge' || kind === 'review' || kind === 'training') return { screen: kind, arg: null };
+      return { screen: 'level', arg: playing.plan.id };
+    }
+    if (tab === 'learn') return { screen: 'learn', arg: lesson };
+    if (tab === 'practice') return { screen: 'practice', arg: choosing };
+    return { screen: tab, arg: null };
+  });
+
+  /** The address in front of the player: the state follows it. */
+  function applyRoute({ screen, arg }: { screen: string; arg: string | null }) {
+    rushing = screen === 'rush';
+    earing = screen === 'ear';
+    smoothing = screen === 'smooth';
+    if (screen === 'level') {
+      if (playing?.plan.id === arg) return;
+      const found = arg ? levelById(arg) as { unit: Unit; level: LevelPlan } | null : null;
+      // A link opens a level only where the path would: one waiting for a star stays shut.
+      const open = (pathState(progress.stars) as Array<{ levels: Array<{ level: { id: string }; unlocked: boolean }> }>)
+        .some(entry => entry.levels.some(state => state.level.id === arg && state.unlocked));
+      if (found && open) { playing = { unit: found.unit, plan: found.level }; return; }
+      playing = null; tab = 'play'; return;
+    }
+    if (screen === 'challenge') { if (playing?.unit.id !== 'challenge') startChallenge(); return; }
+    if (screen === 'review' && due.length > 0) { if (playing?.unit.id !== 'review') startReview(); return; }
+    if (screen === 'training' && playing?.unit.id === 'training') return;
+    playing = null;
+    // A stretch of training cannot be rebuilt from an address, nor a review with nothing due:
+    // their doors stand in for them.
+    if (screen === 'training') { tab = 'practice'; choosing = null; return; }
+    if (isFocus(screen)) { tab = 'play'; return; }
+    tab = screen as Tab;
+    if (screen === 'learn') { lesson = arg; fromList = arg !== null; beforeTheory = 'learn'; }
+    if (screen === 'practice') choosing = arg as 'drill' | 'progression' | null;
+  }
+
+  const stack: string[] = [];
+  function placeOf(state: unknown) {
+    const at = (state as { sk?: unknown } | null)?.sk;
+    return typeof at === 'number' ? at : null;
+  }
+  /** After the state was set from an address: if it settled elsewhere, say so in place. */
+  function settle() {
+    const hash = formatRoute(route);
+    stack[place] = hash;
+    if (location.hash !== hash || placeOf(history.state) !== place) history.replaceState({ sk: place }, '', hash);
+  }
+
+  // After a reload the history still knows where in it this page stands; what lay before is gone.
+  let place = placeOf(history.state) ?? 0;
+  // The address the page was opened at, before the first screen is drawn.
+  if (location.hash) applyRoute(parseRoute(location.hash));
+  settle();
+
+  $effect(() => {
+    const onpop = (event: PopStateEvent) => {
+      const at = placeOf(event.state);
+      // An address typed by hand comes with no place: it becomes a new top.
+      place = at ?? stack.length;
+      applyRoute(parseRoute(location.hash));
+      settle();
+    };
+    window.addEventListener('popstate', onpop);
+    return () => window.removeEventListener('popstate', onpop);
+  });
+
+  $effect(() => {
+    const hash = formatRoute(route);
+    if (hash === stack[place]) return;
+    if (place > 0 && stack[place - 1] === hash) {
+      // The way out leads where the player came from: step back, and popstate keeps the count.
+      history.back();
+      return;
+    }
+    if (isFocus(parseRoute(stack[place] ?? '').screen)) {
+      // A screen without navigation is left behind rather than kept: the next level, or a
+      // lesson opened from a level, takes its place, so Back never walks into a run again.
+      stack[place] = hash;
+      stack.length = place + 1;
+      history.replaceState({ sk: place }, '', hash);
+      return;
+    }
+    place += 1;
+    stack[place] = hash;
+    stack.length = place + 1;
+    history.pushState({ sk: place }, '', hash);
+  });
 </script>
 
-{#if !welcomed && !playing}
+{#if !welcomed && !playing && !rushing && !earing && !smoothing && tab === 'play'}
   <Welcome instrument={instrument} onstart={welcome} />
 {:else if rushing}
   <main class="focus">
