@@ -983,3 +983,16 @@ Jurnalul sesiunilor, mutat neschimbat din `CLAUDE.md` pe 2026-09-19. Intrările 
   Edi: „toate sunt bune”. Nicio problemă găsită, deci niciun test nou. Doar documentație:
   `CLAUDE.md` mută punctele din „Ce așteaptă pe Edi” la „Verificat pe hardware”. Rămâne de
   încercat doar un controller fără sunete; Edi: „merge, am testat în trecut”, deci punctul s-a închis.
+- **2026-12-07 → 2026-12-18 (funcțiile de retenție)** — Edi a aprobat pe 2026-12-07 toate ideile de
+  retenție, după un demo (regula lui: demo întâi, publicare după). Pe un branch, cu testele întâi:
+  Chord Rush (`rush.js`), Ghicește (`ear.js`), Smooth Operator (`smooth.js`), rândul „Jocuri rapide”
+  pe Play (Edi, 2026-12-08: pe Play, nu în Practice), combo vizual în nivele (stelele nu se
+  schimbă), pagina Progres (`mastery.js`: tabla pe tonalitate și calitate, o înghețare a seriei la
+  7 zile, cel mult două, export/import/reset), ghost-ul pe plăcuța lui Rush. Pe 2026-12-18 Edi a
+  cerut integrarea în aplicație: s-a adăugat ce lipsea, **adresele ecranelor** (review #29,
+  `route.js`, regulile în `spec-ui.md`), verificate în Chromium: Back dintr-un nivel la Play, al
+  doilea Back iese din aplicație, link direct și refresh pe o lecție, link spre un nivel blocat
+  duce la Play. `main` adus în branch (doar documentație). 532 → **539 de teste**, `npm run check`
+  curat, build-ul trece. **Decizie a lui Claude, pe care Edi o poate răsturna**: un link spre un
+  nivel încă blocat nu-l deschide. **Rămas deschis**: contorul de vizite (serviciul neales).
+  Deschis ca PR, **nepublicat**: merge-ul pe `main` publică. Neîncercat pe Genos.

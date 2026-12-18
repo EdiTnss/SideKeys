@@ -78,6 +78,18 @@ ajunge la ele. Nicio regulă din `src/` nu se mută în shell.
   Chord Rush, Ghicește, Smooth Operator. Pe telefon rămân pe un rând, cu iconița deasupra numelui.
   După prima rundă de Rush, plăcuța lui spune „Bate-ți ghost-ul: N”.
 - **Progres** se deschide din seria de zile și din Setări (`spec-game.md`, „Progres”).
+- **Fiecare ecran are o adresă** (review 2026-10-30, #29): `#/play`, `#/practice`,
+  `#/practice/drill`, `#/learn`, `#/learn/drop-2`, `#/settings`, `#/progress`,
+  `#/level/triads-major`, `#/challenge`, `#/review`, `#/rush`, `#/ear`, `#/smooth`. Regulile de
+  citire stau în `src/game/route.js` (testat); ecranul îl decide tot starea din `App.svelte`, iar
+  adresa o urmează. Back-ul (și gestul de back pe Android) iese dintr-un nivel la ușa din care s-a
+  intrat, iar al doilea Back iese din aplicație, nu intră din nou în nivel: o ieșire care duce
+  unde ai fost face `history.back()` în loc de o intrare nouă, iar un ecran fără navigare
+  (nivelul, jocurile rapide) e înlocuit, nu păstrat, de ce vine după el. O adresă care nu numește
+  nimic duce la Play. Un link spre un nivel îl deschide doar dacă drumul l-ar deschide (nivelul
+  de dinainte are o stea). Training și Review-ul fără nimic de recapitulat nu se pot reface dintr-o
+  adresă: duc la ușa lor. Cine intră prima dată printr-un link spre o lecție vede lecția; ecranul
+  de bun venit apare când ajunge la Play.
 - **„Comping peste bas”** din Practice duce la Laborator (`lab/`), unde e raportul. Rămâne marcat
   „avansat” și în engleză până ajunge în joc.
 - **Pe ceas, timpul se vede și o măsură tăcută se spune** (Edi, 2026-11-01, review #16). Sub

@@ -72,6 +72,10 @@ app/                       shell-ul (Vite + TS + Svelte 5), cu package.json prop
   src/screens/Home.svelte  ușa Play: pasul următor, challenge-ul, Review-ul când are ceva, drumul dedesubt
   src/screens/Path.svelte  drumul ca listă în Home: o unitate pe rând, deschisă la nivelele ei, stele, „What is it?"
   src/screens/Practice.svelte  ușa Practice: „Reia ultima" și cele trei feluri de exercițiu (comping-ul duce la Laborator)
+  src/screens/Rush.svelte  Chord Rush: 60 s, combo, recordul și ghost-ul (jocurile rapide de pe Play)
+  src/screens/Ear.svelte   Ghicește: auzi și numești calitatea, forma sau progresia; merge fără clapă
+  src/screens/Smooth.svelte  Smooth Operator: progresia cu cât mai puține semitonuri, vocile desenate
+  src/screens/Progress.svelte  Progres: tabla celor 12 tonalități, înghețările seriei, backup, import, reset
   src/screens/Settings.svelte  seria, sunetul clapei, limba, Laboratorul, formularul de noutăți
   src/screens/Welcome.svelte   prima vizită: ce face, cu ce cânți, de unde pornești
   src/screens/Theory.svelte  ușa Learn: lista lecțiilor și o pagină pe unitate, cu exemple colorate de analizor și cântate la clic
@@ -111,6 +115,11 @@ src/
   theory/comping.js        raportul de comping: atacuri + formă → constatări cu măsurile lor (docs/spec-comping.md); testat
   game/path.js             unitățile și nivelele ca date, cererile lor și regulile de deblocare; testat
   game/progress.js         stelele, zilele, streak-ul, coada de recapitulare, grila zilei și ultimul nivel jucat; testat
+  game/rush.js             Chord Rush: combo, puncte, ghost, recorduri; testat
+  game/ear.js              Ghicește: întrebările, verificate contra analizorului; testat
+  game/smooth.js           Smooth Operator: runde, semitonuri pe pas, stele, recorduri; testat
+  game/mastery.js          tabla pe tonalitate și calitate, înghețările seriei, export/import/reset; testat
+  game/route.js            adresele ecranelor în hash (#/learn/drop-2), ca Back să rămână în aplicație; testat
   game/challenge.js        challenge-ul zilei: seed din dată, rampa de 10, grila și textul partajat; testat
   game/training.js         Training: ce se poate alege, ce se poate cânta în forma cerută, planul sesiunii; testat
   game/lessons.js          teoria: o lecție pe unitate și exemplele ei; testat contra analizorului
@@ -181,7 +190,7 @@ pe Edi. Regulile de teorie stau în `docs/spec-*.md`, nu în povestea care le-a 
 ### Ce există și merge
 
 - **Motorul** (`src/theory/`, `src/game/`, `src/midi/`, `src/audio/`): JS pur, fără dependențe,
-  **487 teste** verzi, CI pe Node 22 și 24. Local, `npm run test:quiet`.
+  **539 de teste** verzi, CI pe Node 22 și 24. Local, `npm run test:quiet`.
 - **Raportul de comping** (P2, 2026-10-29), în **Laborator**: o trecere timed cu „bass from the
   app” cântă basul aranjamentului în buclă, iar după Stop apare raportul (acorduri, registru,
   voice leading, varietate). Pragurile sunt propuneri, încă necalibrate; timpul nu se arată.
@@ -279,8 +288,15 @@ lui (link-ul a dat 404 pentru un vizitator până atunci). Commit-ul e și local
 lui Edi), cu testele și publicarea trecute pe GitHub. Pachetul servit (`index-DdLdYzXb.js`,
 cache `sidekeys-180fa39b877e`) e cel construit local.
 
+- **Funcțiile de retenție** (aprobate de Edi pe 2026-12-07, demo-ul întâi), pe branch, **nu pe
+  `main`**: rândul „Jocuri rapide” pe Play (Chord Rush cu combo și ghost, Ghicește, Smooth
+  Operator), combo vizual în nivele, pagina **Progres** (tabla celor 12 tonalități, înghețarea
+  seriei, backup/import/reset) din seria de zile și din Setări, și **adresele ecranelor**, ca Back
+  să rămână în aplicație (review #29). Regulile: `spec-game.md` și `spec-ui.md`. Neîncercate pe Genos.
+
 ### Ce nu există încă
 
+- **Contorul anonim de vizite**: aprobat ca idee, serviciul (GoatCounter propus) neales de Edi.
 - **Unitatea Comping** lipsește din drum: cere Gig Mode, care nu e scris.
 - **Testul de plasare**: nu există; de aceea toate unitățile sunt deschise.
 - **Exemplele din Theory sunt doar în Do**: transpunerea ar trebui verificată tonalitate cu
@@ -329,6 +345,8 @@ cache `sidekeys-180fa39b877e`) e cel construit local.
 
 ### Ce așteaptă pe Edi
 
+- **Să încerce funcțiile de retenție** din PR-ul lor (preview înainte de publicare) și să-l
+  aprobe; merge-ul pe `main` le publică. Apoi să aleagă serviciul pentru contorul de vizite.
 - **Să asculte pianul** și să spună dacă stratul de velocitate (v9 din 16) e potrivit.
 - **Să citească cele opt cuvinte de laudă în română** (verdictul cu sunet e publicat din
   2026-10-30; cuvintele le-a ales Claude).
