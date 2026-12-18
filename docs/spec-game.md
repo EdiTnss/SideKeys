@@ -636,6 +636,86 @@ Edi a ales pe 2026-10-30 **R3 (Sparks)** cu **W1 (Shake)**.
   Sunetele ascultă de același comutator din Setări; „reduce motion” oprește pop-ul și
   scânteile, stelele apar tot pe rând.
 
+## Chord Rush (2026-12-07, în Play din 2026-12-08)
+
+Cerut de Edi pe 2026-12-07, după demo-ul jucabil (https://claude.ai/artifact/Rt18pgZnrrDMVq3agJoRCz).
+Stă în rândul **Jocuri rapide** din Play (Edi, 2026-12-08; până atunci era un card în Exersează): fără stele, dar minutele și
+punctele slabe se înregistrează ca la Training. Regulile sunt în `src/game/rush.js`, testate în
+`test/rush.test.js`.
+
+- **60 de secunde.** Același acord nu vine de două ori la rând. Trei grupuri: Triade (major,
+  minor), Septacorduri (maj7, m7, 7, m7b5) și Tot (cele opt calități ale tablei), în 12
+  tonalități, scrise cu `chartSymbol`.
+- **Prețul unui răspuns.** Curat: combo +1 și 100 × multiplicatorul atins. Corect, dar nu curat:
+  combo-ul rămâne și primește 50 × multiplicatorul. Greșit: 0, combo-ul revine la zero, iar
+  acordul rămâne pe ecran. Sari peste: combo zero, acordul trece și nu intră în punctele slabe.
+- **Multiplicatorul**: ×2 la 3 curate la rând, ×3 la 6, ×4 de la 10. Propuse de Claude, de
+  calibrat după ce joacă Edi.
+- **Ghost-ul** e cea mai bună rundă a grupului, ținută în browser (`sidekeys.rush`) ca o linie
+  de [secunde, scor]. În rundă, un semn pe ceas arată unde era Ghost-ul la secunda asta, iar o
+  depășire după primele 3 secunde se anunță o dată. Un record e un scor peste Ghost; prima
+  rundă cu puncte e și ea record.
+- **Sunetul**: bătaia de marimba pe fundamentala acordului și „tuc”-ul, ca în nivele, plus un
+  tic în ultimele 5 secunde. Toate ascultă de comutatorul din Setări.
+
+## Ghicește (2026-12-07, în Play din 2026-12-08)
+
+Antrenament de ureche: aplicația cântă, jucătorul numește. Merge fără clapă, deci și pe telefon.
+Regulile stau în `src/game/ear.js`, verificate de `test/ear.test.js` contra analizorului.
+
+- **Trei moduri**, fiecare cu nivelele lui: Acordul (Triade: major, minor, sus4; Septacorduri:
+  maj7, m7, 7, ø7, °7; Extensii: maj7, m7, 6, 9, 13, 7♯11, maj7♯11, cerute de Edi), Voicing-ul
+  (3 forme: close, drop 2, shell; 4 forme: plus rootless A), Progresia (Pop și Jazz, câte patru
+  acorduri, basul pe fundamentală, mâna dreaptă cu cea mai mică mișcare).
+- **Răspunsul la voicing e ce citește analizorul** în notele cântate, nu forma cerută
+  generatorului: dacă cele două ar diferi, ecranul ar contrazice motorul.
+- Motorul nu are triade mărite sau micșorate (`dim` e dim7), de aceea triadele sunt major, minor, sus4.
+- Progresiile se cer doar în tonalitățile care se scriu simplu (C, F, Bb, Eb, G, D, A).
+- După răspuns: acordul scris, notele cu octava, clapa colorată pe rol. Seria „la rând” și
+  recordul se țin în `sidekeys.ear`. Secundele contează pentru minutele zilei, fără stele.
+- **Unde stă** (Edi, 2026-12-08, pe card): în rândul „Jocuri rapide” din Play, lângă Chord Rush,
+  nu în Exersează.
+
+## Smooth Operator (2026-12-08, în Play)
+
+O progresie cântată o dată, orice voicing; scorul e suma semitonurilor parcurse de voci de la un
+acord la altul (`compareVoicings`, aceeași măsură ca a treia stea). Mai puțin e mai bine; primul
+acord e gratis. Regulile stau în `src/game/smooth.js`, testate în `test/smooth.test.js`.
+
+- **Trei runde**: ii–V–I în C, Bb, Ab (coboară pe tonuri); turnaround-ul în F de două ori, cu
+  Fmaj7 la final; ii–V–i minor în D și C. Acordurile vin din biblioteca de progresii, fiecare o
+  dată unde grila îl repetă.
+- **Stelele** vin din media pe voce față de pragul celei de-a treia stele pentru progresia
+  respectivă (`movementThreshold`): trei la prag sau sub, două până la 1,6 × prag, altfel una.
+  Pentru minor nu există prag măsurat, deci se folosește cel implicit.
+- Un acord greșit nu avansează și nu adaugă semitonuri: se cântă din nou. „Anulează” scoate
+  ultimul acord și pasul lui.
+- **Recordul e totalul cel mai mic** pe rundă (`sidekeys.smooth`). Vocile se desenează pe
+  măsură ce cânți: verde pentru o notă ținută, alb pentru un pas mic, portocaliu peste 2 semitonuri.
+- Minutele și punctele slabe se înregistrează ca la Chord Rush.
+
+## Progres (2026-12-08)
+
+Pagina se deschide din seria de zile (chip-ul de sus pe telefon, rândul din coloana stângă pe
+desktop) și din Setări. Regulile stau în `src/game/mastery.js`, testate în `test/mastery.test.js`.
+
+- **Zile de pauză** (streak freeze): la fiecare a șaptea zi la rând se câștigă una, cel mult două
+  în rezervă; o zi ratată folosește una și seria rămâne. Se calculează doar din `days`, fără stare
+  nouă, iar seria afișată peste tot în aplicație e cea cu zilele de pauză (`keptStreak`). Azi nu
+  e niciodată ratat: ziua nu s-a terminat.
+- **Douăsprezece tonalități**: fiecare acord judecat (nivel, provocare, Training, Rush, Smooth) se
+  numără în `progress.mastery` sub `tonalitate|calitate`, cu C# și Db în aceeași coloană. Niveluri:
+  necântat, încercat, pe jumătate curat (≥ 4 încercări, ≥ 50%), stăpânit (≥ 5, ≥ 80% curate).
+- **Datele tale** (#36 din tur): exportul salvează toate cheile `sidekeys.*` într-un JSON; importul
+  le înlocuiește (nu amestecă) și refuză orice fișier care nu e o copie SideKeys; resetul șterge
+  tot în afară de limbă și de „welcomed”, după a doua apăsare (fără dialog de browser).
+
+## Combo în nivele (2026-12-08)
+
+Acordurile curate la rând se numără și în nivele: de la 3 apare „Combo N” lângă cuvântul de laudă,
+aprins de la 6; o greșeală după un combo de cel puțin 3 spune „combo de N pierdut”. Un acord doar
+Right ține combo-ul. **Nu schimbă stelele**, care rămân Right · Clean · Smooth.
+
 ## Ce nu intră aici
 
 - Clasamentul challenge-ului zilei — singura excepție admisă la „fără clasamente" (`DIRECTION.md`),

@@ -2,6 +2,10 @@
   import Game from './screens/Game.svelte';
   import Home from './screens/Home.svelte';
   import Practice from './screens/Practice.svelte';
+  import Rush from './screens/Rush.svelte';
+  import Ear from './screens/Ear.svelte';
+  import Smooth from './screens/Smooth.svelte';
+  import Progress from './screens/Progress.svelte';
   import Settings from './screens/Settings.svelte';
   import Theory from './screens/Theory.svelte';
   import Training from './screens/Training.svelte';
@@ -13,10 +17,11 @@
   import { isClean } from './bridge/theory';
   import {
     loadProgress, saveProgress, recordRun, recordPractice, dayStamp,
-    streak, secondsOn, outcomesFor, dueReviews, nextLevel, levelAfter, levelById, reviewLevel,
+    keptStreak, recordMastery, secondsOn, outcomesFor, dueReviews, nextLevel, levelAfter, levelById, reviewLevel, pathState,
     recordChallenge, challengeResult, challengeLevel, challengeNumber, challengeStates,
-    shareText, loadTraining, trainingPlan, KEYS, SHAPES, shapeQualities, DEFAULT_TRAINING,
+    shareText, loadTraining, trainingPlan, KEYS, SHAPES, shapeQualities, DEFAULT_TRAINING, loadRushRecords, loadSmoothRecords,
   } from './bridge/game';
+  import { parseRoute, formatRoute, isFocus } from './bridge/game';
   import { storageKey } from '../../src/storage.js';
 
   /** Fifteen minutes is the daily goal until someone asks to change it. */
@@ -42,6 +47,43 @@
   // What the stretch of training just finished came to, said once on the way back to its screen.
   let lastTraining = $state<{ minutes: number; played: number; clean: number; movement: number | null } | null>(null);
   let trainingRuns = 0;
+  // The quick games, opened from the row on Play. Like a level they have no navigation, only
+  // their way back.
+  let rushing = $state(false);
+  let earing = $state(false);
+  let smoothing = $state(false);
+  let smoothBest = $state(bestSmooth());
+  function bestSmooth(): number | null {
+    const totals = Object.values(loadSmoothRecords());
+    return totals.length ? Math.min(...totals) : null;
+  }
+  /** A pass of Smooth Operator, filed like a round of Rush. */
+  function finishSmooth(run: { attempts: Attempt[]; seconds: number }) {
+    finishRush(run);
+    smoothBest = bestSmooth();
+  }
+  let earBest = $state(bestEar());
+  function bestEar(): number {
+    try { return Number(JSON.parse(localStorage.getItem(storageKey('ear')) ?? '{}').best) || 0; } catch { return 0; }
+  }
+  /** A question of Ghicește answered: its seconds count for today, like any practice. */
+  function finishEar(seconds: number) {
+    progress = recordPractice(progress, { today, seconds: Math.min(seconds, 60), missed: [], cleared: [] });
+    saveProgress(progress);
+  }
+  let rushBest = $state<number | null>(bestRush());
+  function bestRush() {
+    const scores = Object.values(loadRushRecords()).map(record => record.score);
+    return scores.length ? Math.max(...scores) : null;
+  }
+
+  /** A round of Chord Rush, filed as practice: its minutes and weak spots count, no star. */
+  function finishRush({ attempts, seconds }: { attempts: Attempt[]; seconds: number }) {
+    const { missed, cleared } = outcomesFor(attempts);
+    progress = recordMastery(recordPractice(progress, { today, seconds, missed, cleared }), attempts);
+    saveProgress(progress);
+    rushBest = bestRush();
+  }
 
   // The first visit is three presses to a first chord, once per browser (docs/spec-ui.md). Someone
   // with progress already never sees it. Storage can throw; then it is simply shown again.
@@ -69,7 +111,9 @@
   const due = $derived(dueReviews(progress, today));
   const next = $derived(nextLevel(progress.stars, progress.last));
   const played = $derived(Object.keys(progress.days ?? {}).length > 0);
-  const days = $derived(streak(progress, today));
+  // The streak as told everywhere: a missed day bridged by a freeze when one is banked.
+  const kept = $derived(keptStreak(progress, today));
+  const days = $derived(kept.count);
   const minutes = $derived(Math.round(secondsOn(progress, today) / 60));
 
   // The level after the one being played, offered once this one has a star. Inside a unit that
@@ -106,7 +150,7 @@
     // so a key per date would grow for ever and be read by nothing. The plan keeps its dated id,
     // which is what remounts the screen for a new day.
     const levelId = isChallenge ? 'challenge' : playing.plan.id;
-    let filed = recordRun(progress, { levelId, stars, today, seconds, missed, cleared });
+    let filed = recordMastery(recordRun(progress, { levelId, stars, today, seconds, missed, cleared }), attempts);
     const grid = isChallenge ? (challengeStates(attempts) as string[]) : null;
     if (first && grid) {
       filed = recordChallenge(filed, { date: today, number: challengeNumber(today), states: grid, stars });
@@ -142,7 +186,7 @@
   function finishTraining({ attempts, seconds, movement }:
                           { attempts: Attempt[]; seconds: number; movement: number | null }) {
     const { missed, cleared } = outcomesFor(attempts);
-    progress = recordPractice(progress, { today, seconds, missed, cleared });
+    progress = recordMastery(recordPractice(progress, { today, seconds, missed, cleared }), attempts);
     saveProgress(progress);
     lastTraining = {
       minutes: Math.round(seconds / 60),
@@ -212,6 +256,9 @@
 
   function navigate(to: Tab) {
     playing = null;
+    rushing = false;
+    earing = false;
+    smoothing = false;
     if (to === 'learn' && tab === 'learn') lesson = null;
     if (to === 'practice') choosing = null;
     tab = to;
@@ -219,7 +266,7 @@
 
   // A new screen starts at its top: a result read at the bottom must not open the path halfway down.
   $effect(() => {
-    tab; choosing; lesson; playing;
+    tab; choosing; lesson; playing; rushing; earing; smoothing;
     window.scrollTo(0, 0);
   });
 
@@ -227,10 +274,123 @@
   function leaveGame() {
     playing = null;
   }
+
+  // ---- Addresses (review of 2026-10-30, #29) ----
+  // The screen is still decided by the state above; the address follows it, and Back and a
+  // pasted link set the state from the address. Each entry this app writes carries its place in
+  // `stack`, so a way out that leads where the player came from steps back in the history
+  // instead of piling a new entry on top: Back after leaving a level then leaves the app, as it
+  // should, rather than walking into the level again.
+
+  /** Where the screen on show lives. */
+  const route = $derived.by(() => {
+    if (rushing) return { screen: 'rush', arg: null };
+    if (smoothing) return { screen: 'smooth', arg: null };
+    if (earing) return { screen: 'ear', arg: null };
+    if (playing) {
+      const kind = playing.unit.id;
+      if (kind === 'challenge' || kind === 'review' || kind === 'training') return { screen: kind, arg: null };
+      return { screen: 'level', arg: playing.plan.id };
+    }
+    if (tab === 'learn') return { screen: 'learn', arg: lesson };
+    if (tab === 'practice') return { screen: 'practice', arg: choosing };
+    return { screen: tab, arg: null };
+  });
+
+  /** The address in front of the player: the state follows it. */
+  function applyRoute({ screen, arg }: { screen: string; arg: string | null }) {
+    rushing = screen === 'rush';
+    earing = screen === 'ear';
+    smoothing = screen === 'smooth';
+    if (screen === 'level') {
+      if (playing?.plan.id === arg) return;
+      const found = arg ? levelById(arg) as { unit: Unit; level: LevelPlan } | null : null;
+      // A link opens a level only where the path would: one waiting for a star stays shut.
+      const open = (pathState(progress.stars) as Array<{ levels: Array<{ level: { id: string }; unlocked: boolean }> }>)
+        .some(entry => entry.levels.some(state => state.level.id === arg && state.unlocked));
+      if (found && open) { playing = { unit: found.unit, plan: found.level }; return; }
+      playing = null; tab = 'play'; return;
+    }
+    if (screen === 'challenge') { if (playing?.unit.id !== 'challenge') startChallenge(); return; }
+    if (screen === 'review' && due.length > 0) { if (playing?.unit.id !== 'review') startReview(); return; }
+    if (screen === 'training' && playing?.unit.id === 'training') return;
+    playing = null;
+    // A stretch of training cannot be rebuilt from an address, nor a review with nothing due:
+    // their doors stand in for them.
+    if (screen === 'training') { tab = 'practice'; choosing = null; return; }
+    if (isFocus(screen)) { tab = 'play'; return; }
+    tab = screen as Tab;
+    if (screen === 'learn') { lesson = arg; fromList = arg !== null; beforeTheory = 'learn'; }
+    if (screen === 'practice') choosing = arg as 'drill' | 'progression' | null;
+  }
+
+  const stack: string[] = [];
+  function placeOf(state: unknown) {
+    const at = (state as { sk?: unknown } | null)?.sk;
+    return typeof at === 'number' ? at : null;
+  }
+  /** After the state was set from an address: if it settled elsewhere, say so in place. */
+  function settle() {
+    const hash = formatRoute(route);
+    stack[place] = hash;
+    if (location.hash !== hash || placeOf(history.state) !== place) history.replaceState({ sk: place }, '', hash);
+  }
+
+  // After a reload the history still knows where in it this page stands; what lay before is gone.
+  let place = placeOf(history.state) ?? 0;
+  // The address the page was opened at, before the first screen is drawn.
+  if (location.hash) applyRoute(parseRoute(location.hash));
+  settle();
+
+  $effect(() => {
+    const onpop = (event: PopStateEvent) => {
+      const at = placeOf(event.state);
+      // An address typed by hand comes with no place: it becomes a new top.
+      place = at ?? stack.length;
+      applyRoute(parseRoute(location.hash));
+      settle();
+    };
+    window.addEventListener('popstate', onpop);
+    return () => window.removeEventListener('popstate', onpop);
+  });
+
+  $effect(() => {
+    const hash = formatRoute(route);
+    if (hash === stack[place]) return;
+    if (place > 0 && stack[place - 1] === hash) {
+      // The way out leads where the player came from: step back, and popstate keeps the count.
+      history.back();
+      return;
+    }
+    if (isFocus(parseRoute(stack[place] ?? '').screen)) {
+      // A screen without navigation is left behind rather than kept: the next level, or a
+      // lesson opened from a level, takes its place, so Back never walks into a run again.
+      stack[place] = hash;
+      stack.length = place + 1;
+      history.replaceState({ sk: place }, '', hash);
+      return;
+    }
+    place += 1;
+    stack[place] = hash;
+    stack.length = place + 1;
+    history.pushState({ sk: place }, '', hash);
+  });
 </script>
 
-{#if !welcomed && !playing}
+{#if !welcomed && !playing && !rushing && !earing && !smoothing && tab === 'play'}
   <Welcome instrument={instrument} onstart={welcome} />
+{:else if rushing}
+  <main class="focus">
+    <Rush instrument={instrument} onround={finishRush} onexit={() => (rushing = false)} />
+  </main>
+{:else if smoothing}
+  <main class="focus">
+    <Smooth instrument={instrument} onround={finishSmooth} onexit={() => (smoothing = false)} />
+  </main>
+{:else if earing}
+  <main class="focus">
+    <Ear instrument={instrument} onround={finishEar} onexit={() => { earing = false; earBest = bestEar(); }} />
+  </main>
 {:else if playing}
   <!-- A level has no navigation: the way out, the chord, the keys (docs/spec-ui.md). -->
   <main class="focus">
@@ -256,7 +416,9 @@
       <Theory unit={lesson} instrument={instrument} onopen={unit => { lesson = unit; fromList = true; }} onplay={id => playLevel(id)}
               onback={() => { if (lesson !== null && fromList) lesson = null; else if (beforeTheory === 'learn') lesson = null; else { lesson = null; tab = beforeTheory; } }} />
     {:else if tab === 'settings'}
-      <Settings instrument={instrument} streak={days} minutes={minutes} goal={GOAL_MINUTES} />
+      <Settings instrument={instrument} streak={days} minutes={minutes} goal={GOAL_MINUTES} onprogress={() => (tab = 'progress')} />
+    {:else if tab === 'progress'}
+      <Progress progress={progress} kept={kept} today={today} />
     {:else}
       <Home
         stars={progress.stars}
@@ -266,6 +428,12 @@
         next={next as { unit: Unit; level: LevelPlan; stars: number; played: boolean } | null}
         reviews={due}
         challenge={challenge}
+        rushBest={rushBest}
+        earBest={earBest}
+        onrush={() => (rushing = true)}
+        onear={() => (earing = true)}
+        smoothBest={smoothBest}
+        onsmooth={() => (smoothing = true)}
         onplay={(unit, plan) => (playing = { unit, plan })}
         onreview={startReview}
         onchallenge={startChallenge}

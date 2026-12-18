@@ -33,3 +33,20 @@ export { GLOSSARY, GLOSSARY_GROUPS, glossaryTerm } from '../../../src/game/gloss
 
 // The word beside a chord played right, never the same one twice running.
 export { nextPraise } from '../../../src/game/praise.js';
+
+// Chord Rush: sixty seconds, a combo, and the best round as a ghost (docs/spec-game.md).
+export {
+  RUSH_SECONDS, RUSH_POOLS, CLEAN_POINTS, RIGHT_POINTS,
+  multiplier, nextThreshold, scoreAnswer, rushPool, drawRush, ghostAt, isRecord, loadRushRecords, saveRushRecord,
+} from '../../../src/game/rush.js';
+// Ghicește: the app plays, the player names it (docs/spec-game.md).
+export { EAR_MODES, earLevels, earQuestion, spellVoicing } from '../../../src/game/ear.js';
+// Smooth Operator: a progression once through, scored by the semitones moved (docs/spec-game.md).
+export { SMOOTH_ROUNDS, smoothChords, smoothStep, smoothStars, loadSmoothRecords, saveSmoothRecord } from '../../../src/game/smooth.js';
+// The Progress page: the twelve-key board, the streak with freezes, the backup.
+export { BOARD_KEYS, recordMastery, masteryBoard, keptStreak, exportProgress, importProgress, resetProgress } from '../../../src/game/mastery.js';
+export { storageKey } from '../../../src/storage.js';
+
+// Screen addresses in the hash, so Back stays inside the app and a lesson can be linked
+// (review of 2026-10-30, #29).
+export { parseRoute, formatRoute, isFocus } from '../../../src/game/route.js';

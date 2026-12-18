@@ -15,7 +15,7 @@ import { pathState, levelById } from './path.js';
 export const REVIEW_HITS = 3;
 
 export function emptyProgress() {
-  return { stars: {}, days: {}, review: {}, challenge: null, last: null };
+  return { stars: {}, days: {}, review: {}, challenge: null, last: null, mastery: {} };
 }
 
 /**
@@ -203,6 +203,8 @@ export function loadProgress(storage = globalThis.localStorage) {
       review: (typeof data.review === 'object' && data.review) || {},
       challenge: (typeof data.challenge === 'object' && data.challenge) || null,
       last: typeof data.last === 'string' ? data.last : null,
+      // The twelve-key board (src/game/mastery.js), from 2026-12-08.
+      mastery: (typeof data.mastery === 'object' && data.mastery && !Array.isArray(data.mastery)) ? data.mastery : {},
     };
   } catch {
     return emptyProgress();

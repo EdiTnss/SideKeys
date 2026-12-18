@@ -109,7 +109,7 @@
     flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
     background: var(--ink); color: #0a0b0c;
   }
-  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .card {
     display: flex; flex-direction: column; gap: 12px; padding: 20px;
     border: 1px solid var(--border); border-radius: 18px; background: var(--surface);

@@ -8,11 +8,13 @@
 
   // What used to crowd the header: the keyboard's sound, the language, the newsletter and the
   // way to the Lab (docs/spec-ui.md). Reached from the gear in the navigation.
-  let { instrument, streak, minutes, goal }: {
+  let { instrument, streak, minutes, goal, onprogress }: {
     instrument: Instrument;
     streak: number;
     minutes: number;
     goal: number;
+    /** Opens the Progress page: the board, the freezes, the backup. */
+    onprogress: () => void;
   } = $props();
 
   const pct = $derived(Math.min(100, Math.round((100 * minutes) / goal)));
@@ -25,6 +27,7 @@
     <p class="streak"><span class="big">{streak}</span> {t('settings.streak', { count: streak })}</p>
     <div class="track"><span class="fill" style="width: {pct}%"></span></div>
     <p class="muted">{t('today.minutes', { minutes, goal })}</p>
+    <button type="button" class="see" onclick={onprogress}>{t('settings.seeProgress')} →</button>
   </section>
 
   <section class="card list">
@@ -100,6 +103,8 @@
   .card { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 18px; }
   .muted { margin: 0; color: var(--ink-muted); }
   .small { font-size: 13px; line-height: 1.45; }
+  .see { margin-top: 12px; min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; background: #16191c; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .see:hover { border-color: var(--ink-muted); }
   .streak { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; font-size: 14px; color: var(--ink-muted); }
   .big { font-size: 36px; font-weight: 600; line-height: 1; color: var(--ink); }
   .track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-bottom: 8px; }
